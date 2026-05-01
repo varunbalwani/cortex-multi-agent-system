@@ -2,6 +2,8 @@
 
 An AI-powered personal assistant that manages your tasks, calendar, and notes through natural conversation. Built with Google ADK and Gemini 2.5 Flash.
 
+🔗 **[Live Demo](https://multi-agent-system-835188137271.us-central1.run.app/dev-ui/)**
+
 Ask it things like:
 - "Schedule a team meeting tomorrow at 3pm"
 - "Create a high priority task to finish the report by Friday"
