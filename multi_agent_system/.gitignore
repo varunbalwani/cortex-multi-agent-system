@@ -34,6 +34,9 @@ Thumbs.db
 # Logs
 *.log
 
+# ADK
+.adk/
+
 # Docker
 *.dockerignore
 

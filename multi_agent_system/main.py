@@ -15,5 +15,6 @@ os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "TRUE")
 
 from agents.orchestrator import orchestrator  # noqa: E402 — must come after env setup
 
-# ADK expects a module-level `agent` variable for `adk web` to discover
-agent = orchestrator
+# ADK expects root_agent at module level for `adk web` discovery
+root_agent = orchestrator
+agent = orchestrator  # alias for compatibility

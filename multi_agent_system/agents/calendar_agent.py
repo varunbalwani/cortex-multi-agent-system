@@ -11,7 +11,7 @@ calendar_agent = LlmAgent(
 - Update existing events
 - Delete events
 
-Datetime format is always YYYY-MM-DDTHH:MM:SS (UTC).
+Datetime format is always YYYY-MM-DDTHH:MM:SS. All times are in Asia/Kolkata (IST) timezone.
 Always confirm event creation/updates with a summary of what was scheduled.
 When listing events, show title, date/time clearly.
 """,

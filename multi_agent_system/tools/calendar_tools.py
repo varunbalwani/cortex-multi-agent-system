@@ -11,23 +11,32 @@ import json
 load_dotenv()
 
 SCOPES = ["https://www.googleapis.com/auth/calendar"]
-TOKEN_FILE = os.getenv("GOOGLE_TOKEN_FILE", "token.json")
-CREDENTIALS_FILE = os.getenv("GOOGLE_CREDENTIALS_FILE", "credentials.json")
+
+# Support both local (relative) and Cloud Run (absolute secret mount) paths
+_base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOKEN_FILE = os.getenv("GOOGLE_TOKEN_FILE") or os.path.join(_base, "token.json")
+CREDENTIALS_FILE = os.getenv("GOOGLE_CREDENTIALS_FILE") or os.path.join(_base, "credentials.json")
 
 
 def _get_calendar_service():
+    print(f"[calendar] Looking for token at: {TOKEN_FILE} (exists: {os.path.exists(TOKEN_FILE)})")
+    print(f"[calendar] Looking for creds at: {CREDENTIALS_FILE} (exists: {os.path.exists(CREDENTIALS_FILE)})")
     creds = None
     if os.path.exists(TOKEN_FILE):
         creds = Credentials.from_authorized_user_file(TOKEN_FILE, SCOPES)
+        print(f"[calendar] Token loaded. valid={creds.valid}, expired={creds.expired}, has_refresh={bool(creds.refresh_token)}")
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
+            print("[calendar] Refreshing expired token...")
             creds.refresh(Request())
+            with open(TOKEN_FILE, "w") as f:
+                f.write(creds.to_json())
+            print("[calendar] Token refreshed and saved.")
         else:
             raise RuntimeError(
-                "No valid credentials. Run oauth_setup.py first to authorize Google Calendar access."
+                f"No valid credentials. Token file: {TOKEN_FILE} (exists: {os.path.exists(TOKEN_FILE)}). "
+                "Run oauth_setup.py first to authorize Google Calendar access."
             )
-        with open(TOKEN_FILE, "w") as f:
-            f.write(creds.to_json())
     return build("calendar", "v3", credentials=creds)
 
 
@@ -77,8 +86,8 @@ def create_event(
     event_body = {
         "summary": summary,
         "description": description,
-        "start": {"dateTime": start_datetime, "timeZone": "UTC"},
-        "end": {"dateTime": end_datetime, "timeZone": "UTC"},
+        "start": {"dateTime": start_datetime, "timeZone": "Asia/Kolkata"},
+        "end": {"dateTime": end_datetime, "timeZone": "Asia/Kolkata"},
     }
 
     if attendees:
@@ -111,9 +120,9 @@ def update_event(event_id: str, summary: str = "", description: str = "", start_
     if description:
         event["description"] = description
     if start_datetime:
-        event["start"] = {"dateTime": start_datetime, "timeZone": "UTC"}
+        event["start"] = {"dateTime": start_datetime, "timeZone": "Asia/Kolkata"}
     if end_datetime:
-        event["end"] = {"dateTime": end_datetime, "timeZone": "UTC"}
+        event["end"] = {"dateTime": end_datetime, "timeZone": "Asia/Kolkata"}
 
     updated = service.events().update(calendarId="primary", eventId=event_id, body=event).execute()
     return {
